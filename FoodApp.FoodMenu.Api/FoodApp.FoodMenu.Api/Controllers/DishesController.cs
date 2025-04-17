@@ -1,0 +1,100 @@
+using FoodApp.FoodMenu.Api.Contracts;
+using FoodApp.FoodMenu.Service;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+
+namespace FoodApp.FoodMenu.Api.Controllers
+{
+    [Route("api/dishes")]
+    [ApiController]
+    public class DishesController(IDishService dishService) : ControllerBase
+    {
+        [HttpPost]
+        [Consumes("multipart/form-data")]
+        public async Task<ActionResult<DishResponseContract>> Create(
+            [FromForm] DishRequestContract request,
+            [FromForm] IFormFile? imageFile)
+        {
+            try
+            {
+                var dish = await dishService.CreateAsync(request, imageFile);
+                return CreatedAtAction(nameof(GetById), new { id = dish.Id }, dish);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Something went wrong: {ex.Message}");
+            }
+        }
+
+        [HttpPut("{id}")]
+        [Consumes("multipart/form-data")]
+        public async Task<ActionResult<DishResponseContract>> Update(
+            int id,
+            [FromForm] DishRequestContract request,
+            [FromForm] IFormFile? imageFile)
+        {
+            try
+            {
+                var updated = await dishService.UpdateAsync(id, request, imageFile);
+                return Ok(updated);
+            }
+            catch (ApplicationException ex)
+            {
+                return NotFound(new { message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Something went wrong: {ex.Message}");
+            }
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            try
+            {
+                await dishService.DeleteAsync(id);
+                return NoContent();
+            }
+            catch (ApplicationException ex)
+            {
+                return NotFound(new { message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Something went wrong: {ex.Message}");
+            }
+        }
+
+        [HttpGet]
+        public async Task<ActionResult<List<DishResponseContract>>> GetAll()
+        {
+            try
+            {
+                var dishes = await dishService.GetAllAsync();
+                return Ok(dishes);
+            }
+            catch (ApplicationException ex)
+            {
+                return StatusCode(500, new { message = ex.Message });
+            }
+        }
+
+        [HttpGet("{id}")]
+        public async Task<ActionResult<DishResponseContract>> GetById(int id)
+        {
+            try
+            {
+                var dish = await dishService.GetByIdAsync(id);
+                if (dish is null)
+                    return NotFound();
+
+                return Ok(dish);
+            }
+            catch (ApplicationException ex)
+            {
+                return StatusCode(500, new { message = ex.Message });
+            }
+        }
+    }
+}

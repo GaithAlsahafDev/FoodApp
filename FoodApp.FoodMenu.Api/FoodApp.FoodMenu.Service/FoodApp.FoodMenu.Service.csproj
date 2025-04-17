@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FoodApp.FoodMenu.Api.Contracts\FoodApp.FoodMenu.Api.Contracts.csproj" />
+    <ProjectReference Include="..\FoodApp.FoodMenu.Storage.Contracts\FoodApp.FoodMenu.Storage.Contracts.csproj" />
+    <ProjectReference Include="..\FoodApp.FoodMenu.Storage\FoodApp.FoodMenu.Storage.csproj" />
+    <ProjectReference Include="..\FoodApp.Shared.BlobStorage\FoodApp.Shared.BlobStorage.csproj" />
+  </ItemGroup>
+
+</Project>

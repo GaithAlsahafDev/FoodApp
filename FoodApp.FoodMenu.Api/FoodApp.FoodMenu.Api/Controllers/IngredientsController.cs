@@ -1,0 +1,78 @@
+using FoodApp.FoodMenu.Api.Contracts;
+using FoodApp.FoodMenu.Api.Contracts.Ingredients;
+using FoodApp.FoodMenu.Service.Services;
+using Microsoft.AspNetCore.Mvc;
+
+namespace FoodApp.FoodMenu.Api.Controllers;
+
+[ApiController]
+[Route("api/ingredients")]
+public class IngredientsController(IIngredientService service) : ControllerBase
+{
+    [HttpPost]
+    public async Task<ActionResult> Create([FromBody] IngredientRequestContract contract)
+    {
+        try
+        {
+            var created = await service.AddAsync(contract);
+            return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, ex.Message);
+        }
+    }
+
+    [HttpGet]
+    public async Task<ActionResult<List<IngredientResponseContract>>> GetAll()
+    {
+        var result = await service.GetAllAsync();
+        return Ok(result);
+    }
+
+    [HttpGet("{id}")]
+    public async Task<ActionResult<IngredientResponseContract>> GetById(int id)
+    {
+        var ingredient = await service.GetByIdAsync(id);
+        if (ingredient is null)
+            return NotFound();
+
+        return Ok(ingredient);
+    }
+    [HttpPut("{id}")]
+    public async Task<ActionResult<IngredientResponseContract>> Update(int id, [FromBody] IngredientRequestContract contract)
+    {
+        try
+        {
+            var updated = await service.UpdateAsync(id, contract);
+            return Ok(updated);
+        }
+        catch (ApplicationException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, ex.Message);
+        }
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<ActionResult> Delete(int id)
+    {
+        try
+        {
+            await service.DeleteAsync(id);
+            return NoContent();
+        }
+        catch (ApplicationException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, ex.Message);
+        }
+    }
+
+}

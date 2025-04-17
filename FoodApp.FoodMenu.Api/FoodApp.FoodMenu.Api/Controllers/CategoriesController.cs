@@ -1,0 +1,93 @@
+using FoodApp.FoodMenu.Api.Contracts;
+using FoodApp.FoodMenu.Service;
+using FoodApp.FoodMenu.Service.Services;
+using Microsoft.AspNetCore.Mvc;
+
+namespace FoodApp.FoodMenu.Api.Controllers;
+
+[ApiController]
+[Route("api/categories")]
+public class CategoriesController(ICategoryService service) : ControllerBase
+{
+    [HttpPost]
+    public async Task<ActionResult> Create([FromBody] CategoryRequestContract contract)
+    {
+        try
+        {
+            var created = await service.AddAsync(contract);
+            return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new { message = ex.Message });
+        }
+    }
+
+    [HttpGet]
+    public async Task<ActionResult<List<CategoryResponseContract>>> GetAll()
+    {
+        try
+        {
+            var result = await service.GetAllAsync();
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new { message = ex.Message });
+        }
+    }
+
+    [HttpGet("{id}")]
+    public async Task<ActionResult<CategoryResponseContract>> GetById(int id)
+    {
+        try
+        {
+            var category = await service.GetByIdAsync(id);
+            return Ok(category);
+        }
+        catch (ApplicationException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new { message = ex.Message });
+        }
+    }
+
+    [HttpPut("{id}")]
+    public async Task<ActionResult<CategoryResponseContract>> Update(int id, [FromBody] CategoryRequestContract contract)
+    {
+        try
+        {
+            var updated = await service.UpdateAsync(id, contract);
+            return Ok(updated);
+        }
+        catch (ApplicationException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new { message = ex.Message });
+        }
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<ActionResult> Delete(int id)
+    {
+        try
+        {
+            await service.DeleteAsync(id);
+            return NoContent();
+        }
+        catch (ApplicationException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new { message = ex.Message });
+        }
+    }
+}
