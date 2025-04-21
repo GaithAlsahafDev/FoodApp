@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.3" />
+    <PackageReference Include="Scalar.AspNetCore" Version="2.1.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FoodApp.OrderProcessing.Persistence\FoodApp.OrderProcessing.Persistence.csproj" />
+    <ProjectReference Include="..\FoodApp.OrderProcessing.Service\FoodApp.OrderProcessing.Service.csproj" />
+    <ProjectReference Include="..\FoodApp.Shared.BlobStorage\FoodApp.Shared.BlobStorage.csproj" />
+  </ItemGroup>
+
+</Project>

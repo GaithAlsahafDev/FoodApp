@@ -1,4 +1,5 @@
 FoodApp.FoodMenu.Api/FoodApp.FoodMenu.Api/appsettings.Development.json
+FoodApp.FoodMenu.Api/FoodApp.OrderProcessing.Api/appsettings.Development.json
 
 bin/
 obj/

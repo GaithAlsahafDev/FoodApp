@@ -1,7 +1,24 @@
 {
-    // Use IntelliSense to learn about possible attributes.
-    // Hover to view descriptions of existing attributes.
-    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
     "version": "0.2.0",
-    "configurations": []
-}
+    "compounds": [
+    {
+      "name": "Run All APIs",
+      "configurations": ["OrderProcessing", "FoodMenu"]
+    }
+  ],
+    "configurations": [
+      {
+        "name": "OrderProcessing",
+        "type": "dotnet",
+        "request": "launch",
+        "projectPath": "${workspaceFolder}/FoodApp.OrderProcessing.Api/FoodApp.OrderProcessing.Api.csproj"
+      },
+      {
+        "name": "FoodMenu",
+        "type": "dotnet",
+        "request": "launch",
+        "projectPath": "${workspaceFolder}/FoodApp.FoodMenu.Api/FoodApp.FoodMenu.Api.csproj"
+      }
+    ]
+  }
+  

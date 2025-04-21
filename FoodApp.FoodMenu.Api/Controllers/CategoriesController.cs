@@ -2,6 +2,7 @@ using FoodApp.FoodMenu.Api.Contracts;
 using FoodApp.FoodMenu.Service;
 using FoodApp.FoodMenu.Service.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace FoodApp.FoodMenu.Api.Controllers;
 
@@ -9,6 +10,7 @@ namespace FoodApp.FoodMenu.Api.Controllers;
 [Route("api/categories")]
 public class CategoriesController(ICategoryService service) : ControllerBase
 {
+    [EnableRateLimiting("FoodMenu-creation-limiter")]
     [HttpPost]
     public async Task<ActionResult> Create([FromBody] CategoryRequestContract contract)
     {
@@ -55,6 +57,7 @@ public class CategoriesController(ICategoryService service) : ControllerBase
         }
     }
 
+    [EnableRateLimiting("FoodMenu-creation-limiter")]
     [HttpPut("{id}")]
     public async Task<ActionResult<CategoryResponseContract>> Update(int id, [FromBody] CategoryRequestContract contract)
     {
