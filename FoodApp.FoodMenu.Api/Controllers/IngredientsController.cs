@@ -2,6 +2,7 @@ using FoodApp.FoodMenu.Api.Contracts;
 using FoodApp.FoodMenu.Api.Contracts.Ingredients;
 using FoodApp.FoodMenu.Service.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace FoodApp.FoodMenu.Api.Controllers;
 
@@ -9,6 +10,7 @@ namespace FoodApp.FoodMenu.Api.Controllers;
 [Route("api/ingredients")]
 public class IngredientsController(IIngredientService service) : ControllerBase
 {
+    [EnableRateLimiting("FoodMenu-creation-limiter")]
     [HttpPost]
     public async Task<ActionResult> Create([FromBody] IngredientRequestContract contract)
     {
@@ -39,6 +41,7 @@ public class IngredientsController(IIngredientService service) : ControllerBase
 
         return Ok(ingredient);
     }
+    [EnableRateLimiting("FoodMenu-creation-limiter")]
     [HttpPut("{id}")]
     public async Task<ActionResult<IngredientResponseContract>> Update(int id, [FromBody] IngredientRequestContract contract)
     {

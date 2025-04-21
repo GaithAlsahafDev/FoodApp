@@ -2,6 +2,7 @@ using FoodApp.FoodMenu.Api.Contracts;
 using FoodApp.FoodMenu.Service;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace FoodApp.FoodMenu.Api.Controllers
 {
@@ -9,6 +10,7 @@ namespace FoodApp.FoodMenu.Api.Controllers
     [ApiController]
     public class DishesController(IDishService dishService) : ControllerBase
     {
+        [EnableRateLimiting("FoodMenu-creation-limiter")]
         [HttpPost]
         [Consumes("multipart/form-data")]
         public async Task<ActionResult<DishResponseContract>> Create(
@@ -17,7 +19,7 @@ namespace FoodApp.FoodMenu.Api.Controllers
         {
             try
             {
-                var dish = await dishService.CreateAsync(request, imageFile);
+                var dish = await dishService.CreateAsync(request);
                 return CreatedAtAction(nameof(GetById), new { id = dish.Id }, dish);
             }
             catch (Exception ex)
@@ -26,6 +28,7 @@ namespace FoodApp.FoodMenu.Api.Controllers
             }
         }
 
+        [EnableRateLimiting("FoodMenu-creation-limiter")]
         [HttpPut("{id}")]
         [Consumes("multipart/form-data")]
         public async Task<ActionResult<DishResponseContract>> Update(
