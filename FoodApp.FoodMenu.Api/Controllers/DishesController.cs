@@ -14,8 +14,7 @@ namespace FoodApp.FoodMenu.Api.Controllers
         [HttpPost]
         [Consumes("multipart/form-data")]
         public async Task<ActionResult<DishResponseContract>> Create(
-            [FromForm] DishRequestContract request,
-            [FromForm] IFormFile? imageFile)
+            [FromForm] DishRequestContract request)
         {
             try
             {
@@ -24,7 +23,7 @@ namespace FoodApp.FoodMenu.Api.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, $"Something went wrong: {ex.Message}");
+                return StatusCode(500, $"Something went wrong: {ex.Message}, detils: {ex}");
             }
         }
 

@@ -11,7 +11,7 @@ public class FoodMenuDbContext : DbContext
     public DbSet<Ingredient> Ingredients => Set<Ingredient>();
 
 
-    private string connectionString = "Server=tcp:foodapp-pg3-sql-server.database.windows.net,1433;Initial Catalog=foodapp-sql-db;Persist Security Info=False;User ID=foodapp-admin;Password=Pb2RUdND@d@TCD3;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;";
+    private string connectionString = "Server=(localdb)\\MSSQLLocalDB;Database=FoodAppTestDb;Trusted_Connection=True;";
     protected override void OnConfiguring(DbContextOptionsBuilder options)
     {
         options.UseSqlServer(connectionString, sqlOptions =>
