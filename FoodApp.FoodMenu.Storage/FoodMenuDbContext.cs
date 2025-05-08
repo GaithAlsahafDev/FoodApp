@@ -4,21 +4,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FoodApp.FoodMenu.Storage;
 
-public class FoodMenuDbContext : DbContext
+public class FoodMenuDbContext(DbContextOptions<FoodMenuDbContext> options) : DbContext(options)
 {
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Dish> Dishes => Set<Dish>();
     public DbSet<Ingredient> Ingredients => Set<Ingredient>();
-
-
-    private string connectionString = "Server=(localdb)\\MSSQLLocalDB;Database=FoodAppTestDb;Trusted_Connection=True;";
-    protected override void OnConfiguring(DbContextOptionsBuilder options)
-    {
-        options.UseSqlServer(connectionString, sqlOptions =>
-        {
-            sqlOptions.EnableRetryOnFailure(); // 💡 يحل مشاكل الاتصال المؤقتة
-        });
-    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
