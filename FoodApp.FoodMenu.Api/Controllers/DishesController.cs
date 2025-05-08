@@ -1,5 +1,6 @@
 using FoodApp.FoodMenu.Api.Contracts;
 using FoodApp.FoodMenu.Service;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -7,10 +8,13 @@ using Microsoft.AspNetCore.RateLimiting;
 namespace FoodApp.FoodMenu.Api.Controllers
 {
     [Route("api/dishes")]
+    [Authorize]
     [ApiController]
     public class DishesController(IDishService dishService) : ControllerBase
     {
+        //=====================================================================================================
         [EnableRateLimiting("FoodMenu-creation-limiter")]
+        [Authorize(Policy = "WritePolicy")]
         [HttpPost]
         [Consumes("multipart/form-data")]
         public async Task<ActionResult<DishResponseContract>> Create(
@@ -26,8 +30,9 @@ namespace FoodApp.FoodMenu.Api.Controllers
                 return StatusCode(500, $"Something went wrong: {ex.Message}, detils: {ex}");
             }
         }
-
+        //=====================================================================================================        
         [EnableRateLimiting("FoodMenu-creation-limiter")]
+        [Authorize(Policy = "WritePolicy")]
         [HttpPut("{id}")]
         [Consumes("multipart/form-data")]
         public async Task<ActionResult<DishResponseContract>> Update(
@@ -49,8 +54,9 @@ namespace FoodApp.FoodMenu.Api.Controllers
                 return StatusCode(500, $"Something went wrong: {ex.Message}");
             }
         }
-
+        //=====================================================================================================
         [HttpDelete("{id}")]
+        [Authorize(Policy = "WritePolicy")]
         public async Task<IActionResult> Delete(int id)
         {
             try
@@ -67,8 +73,9 @@ namespace FoodApp.FoodMenu.Api.Controllers
                 return StatusCode(500, $"Something went wrong: {ex.Message}");
             }
         }
-
+        //=====================================================================================================
         [HttpGet]
+        [Authorize(Policy = "ReadPolicy")]
         public async Task<ActionResult<List<DishResponseContract>>> GetAll()
         {
             try
@@ -81,8 +88,9 @@ namespace FoodApp.FoodMenu.Api.Controllers
                 return StatusCode(500, new { message = ex.Message });
             }
         }
-
+        //=====================================================================================================
         [HttpGet("{id}")]
+        [Authorize(Policy = "ReadPolicy")]
         public async Task<ActionResult<DishResponseContract>> GetById(int id)
         {
             try
@@ -98,5 +106,6 @@ namespace FoodApp.FoodMenu.Api.Controllers
                 return StatusCode(500, new { message = ex.Message });
             }
         }
+        //=====================================================================================================
     }
 }
