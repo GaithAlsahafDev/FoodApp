@@ -6,6 +6,7 @@ using FoodApp.FoodMenu.Storage;
 using FoodApp.FoodMenu.Storage.Repositories;
 using FoodApp.Shared.BlobStorage;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
 
 namespace FoodApp.FoodMenu.Api;
 
@@ -28,10 +29,6 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IIngredientRepository, IngredientRepository>();
         services.AddScoped<IIngredientService, IngredientService>();
         //==================
-        //حقن الدي بي كونتكتس مال السكول 
-        services.AddDbContext<FoodMenuDbContext>();
-        //==================
-
         return services;
     }
     //===============================================================================================
@@ -56,15 +53,13 @@ public static class ServiceCollectionExtensions
     //===============================================================================================
     public static IServiceCollection ConfigureFoodApp(this IServiceCollection services, WebApplicationBuilder builder)
     {
-        services.Configure<BlobStorageOptions>(builder.Configuration.GetSection(nameof(BlobStorageOptions)));
-        //==================
-        // لتحديد الكونكشن سترنج مال البلوب ستورج
+        //===================
+        // Sql server conn
+        builder.Services.AddDbContext<FoodMenuDbContext>(options => options
+        .UseSqlServer(builder.Configuration.GetConnectionString("SqlDatabase")));
+        //===================
+        // BlobStorage conn
         services.Configure<BlobStorageOptions>(builder.Configuration.GetSection("BlobStorage"));
-
         return services;
     }
-
-
-
-
 }
