@@ -1,16 +1,20 @@
 using FoodApp.FoodMenu.Api.Contracts;
 using FoodApp.FoodMenu.Service;
 using FoodApp.FoodMenu.Service.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
 namespace FoodApp.FoodMenu.Api.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/categories")]
 public class CategoriesController(ICategoryService service) : ControllerBase
 {
+    //=====================================================================================================
     [EnableRateLimiting("FoodMenu-creation-limiter")]
+    [Authorize(Policy = "WritePolicy")]
     [HttpPost]
     public async Task<ActionResult> Create([FromBody] CategoryRequestContract contract)
     {
@@ -24,8 +28,9 @@ public class CategoriesController(ICategoryService service) : ControllerBase
             return StatusCode(500, new { message = ex.Message });
         }
     }
-
+    //=====================================================================================================
     [HttpGet]
+    [Authorize(Policy = "ReadPolicy")]
     public async Task<ActionResult<List<CategoryResponseContract>>> GetAll()
     {
         try
@@ -38,8 +43,9 @@ public class CategoriesController(ICategoryService service) : ControllerBase
             return StatusCode(500, new { message = ex.Message });
         }
     }
-
+    //=====================================================================================================
     [HttpGet("{id}")]
+    [Authorize(Policy = "ReadPolicy")]
     public async Task<ActionResult<CategoryResponseContract>> GetById(int id)
     {
         try
@@ -56,8 +62,9 @@ public class CategoriesController(ICategoryService service) : ControllerBase
             return StatusCode(500, new { message = ex.Message });
         }
     }
-
+    //=====================================================================================================
     [EnableRateLimiting("FoodMenu-creation-limiter")]
+    [Authorize(Policy = "WritePolicy")]
     [HttpPut("{id}")]
     public async Task<ActionResult<CategoryResponseContract>> Update(int id, [FromBody] CategoryRequestContract contract)
     {
@@ -75,8 +82,9 @@ public class CategoriesController(ICategoryService service) : ControllerBase
             return StatusCode(500, new { message = ex.Message });
         }
     }
-
+    //=====================================================================================================
     [HttpDelete("{id}")]
+    [Authorize(Policy = "WritePolicy")]
     public async Task<ActionResult> Delete(int id)
     {
         try
@@ -93,4 +101,5 @@ public class CategoriesController(ICategoryService service) : ControllerBase
             return StatusCode(500, new { message = ex.Message });
         }
     }
+    //=====================================================================================================
 }
