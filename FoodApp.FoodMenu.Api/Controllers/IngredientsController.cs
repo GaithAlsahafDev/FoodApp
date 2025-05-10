@@ -8,7 +8,6 @@ using Microsoft.AspNetCore.RateLimiting;
 namespace FoodApp.FoodMenu.Api.Controllers;
 
 [ApiController]
-[Authorize]
 [Route("api/ingredients")]
 public class IngredientsController(IIngredientService service) : ControllerBase
 {
@@ -30,7 +29,6 @@ public class IngredientsController(IIngredientService service) : ControllerBase
     }
     //=====================================================================================================
     [HttpGet]
-    [Authorize(Policy = "ReadPolicy")]
     public async Task<ActionResult<List<IngredientResponseContract>>> GetAll()
     {
         var result = await service.GetAllAsync();
@@ -38,7 +36,6 @@ public class IngredientsController(IIngredientService service) : ControllerBase
     }
     //=====================================================================================================
     [HttpGet("{id}")]
-    [Authorize(Policy = "ReadPolicy")]
     public async Task<ActionResult<IngredientResponseContract>> GetById(int id)
     {
         var ingredient = await service.GetByIdAsync(id);

@@ -8,7 +8,6 @@ using Microsoft.AspNetCore.RateLimiting;
 namespace FoodApp.FoodMenu.Api.Controllers;
 
 [ApiController]
-[Authorize]
 [Route("api/categories")]
 public class CategoriesController(ICategoryService service) : ControllerBase
 {
@@ -30,7 +29,6 @@ public class CategoriesController(ICategoryService service) : ControllerBase
     }
     //=====================================================================================================
     [HttpGet]
-    [Authorize(Policy = "ReadPolicy")]
     public async Task<ActionResult<List<CategoryResponseContract>>> GetAll()
     {
         try
@@ -45,7 +43,6 @@ public class CategoriesController(ICategoryService service) : ControllerBase
     }
     //=====================================================================================================
     [HttpGet("{id}")]
-    [Authorize(Policy = "ReadPolicy")]
     public async Task<ActionResult<CategoryResponseContract>> GetById(int id)
     {
         try

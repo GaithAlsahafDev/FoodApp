@@ -15,38 +15,22 @@ builder.Services.AddServices(); // اضافة خدمات
 //============================================================================================
 builder.Services.AddFoodAppControllers(); //  لمنع مشاكل الدوال التي تنتهي بكلمة آسنك
 //============================================================================================
-builder.Services.AddAuthentication()
-    .AddJwtBearer(options => 
-    {
-        var authority = builder.Configuration.GetValue<string>("IdentityServerHost") ?? throw new Exception("Authority not configured.");
-        options.Authority = authority;
-        options.TokenValidationParameters.ValidateAudience = false;
-    });
-
-builder.Services.AddAuthorizationBuilder()
-    .AddPolicy("ReadPolicy", policy =>
-        {
-            policy.RequireAuthenticatedUser();
-            policy.RequireClaim("scope", "foodapp.foodmenu.api.read");
-        })
-    .AddPolicy("WritePolicy", policy =>
-        {
-            policy.RequireAuthenticatedUser();
-            policy.RequireClaim("scope", "foodapp.foodmenu.api.write");
-        });
-
-
-
+builder.Services.AddFoodAppAuthentication(builder.Configuration);
+//============================================================================================
+builder.Services.AddFoodAppAuthorization();
+//============================================================================================
+builder.Services.AddFoodAppCors(builder.Configuration);
 
 
 WebApplication? app = builder.Build();
 app.UseRateLimiter();
+app.UseCors("AllowReactApp");
 app.MapControllers();
 app.MapOpenApi();
 app.MapScalarApiReference();
 
 
-if (app.Environment.IsDevelopment()) 
+if (app.Environment.IsDevelopment())
     app.UseExceptionHandler("/error-development");
 else
     app.UseExceptionHandler("/error");

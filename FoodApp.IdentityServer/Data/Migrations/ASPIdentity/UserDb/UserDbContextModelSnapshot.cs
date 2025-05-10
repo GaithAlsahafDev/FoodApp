@@ -76,7 +76,6 @@ namespace FoodApp.IdentityServer.Data.Migrations.ASPIdentity.UserDb
                         .HasColumnType("nvarchar(256)");
 
                     b.Property<string>("UserRoleType")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");

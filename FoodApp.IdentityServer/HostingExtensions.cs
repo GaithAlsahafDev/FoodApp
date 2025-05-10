@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Duende.IdentityServer.EntityFramework.DbContexts;
 using Duende.IdentityServer.EntityFramework.Mappers;
 using FoodApp.IdentityServer.Users;
@@ -16,7 +17,7 @@ internal static class HostingExtensions
 
         var connectionString = builder.Configuration.GetConnectionString("SqlServerOfIdentityServer");
 
-        builder.Services.AddDbContext<UserDbContext>(options => 
+        builder.Services.AddDbContext<UserDbContext>(options =>
             options.UseSqlServer(
                 connectionString,
                 sql => sql.MigrationsAssembly(
@@ -25,9 +26,9 @@ internal static class HostingExtensions
                             "__MyMigrationsHistory",
                             "identityusersMap")));
 
-        builder.Services.AddIdentity<FoodAppUser, IdentityRole>() 
+        builder.Services.AddIdentity<FoodAppUser, IdentityRole>()
             .AddEntityFrameworkStores<UserDbContext>()
-            .AddDefaultTokenProviders(); 
+            .AddDefaultTokenProviders();
 
         builder.Services.AddIdentityServer(options =>
             {
@@ -54,6 +55,8 @@ internal static class HostingExtensions
     {
         app.UseSerilogRequestLogging();
         InitializeDatabase(app); // نستدعي هاي الدالة حتى الايدينتيتي يقرأ الكلاينتس الموجودين بالكونفخ
+        AddAdminUser(app);
+        AddRegularUser(app);
 
         if (app.Environment.IsDevelopment())
         {
@@ -79,25 +82,85 @@ internal static class HostingExtensions
         var context = serviceScope.ServiceProvider
             .GetRequiredService<ConfigurationDbContext>();
 
-        if (!context.Clients.Any())
+        // ✅ إضافة الكلاينتات إذا كانت غير موجودة
+        foreach (var client in Config.Clients)
         {
-            foreach (var client in Config.Clients)
+            if (!context.Clients.Any(c => c.ClientId == client.ClientId))
                 context.Clients.Add(client.ToEntity());
-            context.SaveChanges();
         }
+        context.SaveChanges();
 
-        if (!context.IdentityResources.Any())
+        // ✅ إضافة Identity Resources إذا كانت غير موجودة
+        foreach (var resource in Config.IdentityResources)
         {
-            foreach (var resource in Config.IdentityResources)
+            if (!context.IdentityResources.Any(r => r.Name == resource.Name))
                 context.IdentityResources.Add(resource.ToEntity());
-            context.SaveChanges();
         }
+        context.SaveChanges();
 
-        if (!context.ApiScopes.Any())
+        // ✅ إضافة API Scopes إذا كانت غير موجودة
+        foreach (var scope in Config.ApiScopes)
         {
-            foreach (var resource in Config.ApiScopes)
-                context.ApiScopes.Add(resource.ToEntity());
-            context.SaveChanges();
+            if (!context.ApiScopes.Any(s => s.Name == scope.Name))
+                context.ApiScopes.Add(scope.ToEntity());
         }
+        context.SaveChanges();
     }
+
+
+
+    private static void AddAdminUser(IApplicationBuilder app)
+    {
+        using var serviceScope = app.ApplicationServices.CreateScope();
+        var userManager = serviceScope.ServiceProvider.GetRequiredService<UserManager<FoodAppUser>>();
+
+        var adminEmail = "gaith.alsahaf@student.hogent.be";
+        var adminUserName = "gaithAsAdmin";
+
+        var existingUser = userManager.FindByNameAsync(adminUserName).Result;
+        if (existingUser is not null) return;
+
+        var admin = new FoodAppUser
+        {
+            UserName = adminUserName,
+            Email = adminEmail,
+            EmailConfirmed = true,
+            UserRoleType = "Admin" // ← هذا السطر يحل المشكلة
+        };
+
+
+        var result = userManager.CreateAsync(admin, "Gaith92!").Result;
+        if (!result.Succeeded)
+            throw new Exception("Failed to create admin: " + string.Join(", ", result.Errors.Select(e => e.Description)));
+
+        userManager.AddClaimAsync(admin, new Claim("role", "Admin")).Wait();
+    }
+    private static void AddRegularUser(IApplicationBuilder app)
+    {
+        using var serviceScope = app.ApplicationServices.CreateScope();
+        var userManager = serviceScope.ServiceProvider.GetRequiredService<UserManager<FoodAppUser>>();
+
+        var userEmail = "gaith.user@student.hogent.be";
+        var userName = "gaithAsUser";
+
+        var existingUser = userManager.FindByNameAsync(userName).Result;
+        if (existingUser is not null) return;
+
+        var user = new FoodAppUser
+        {
+            UserName = userName,
+            Email = userEmail,
+            EmailConfirmed = true,
+            UserRoleType = "User" // ← مستخدم عادي
+        };
+
+        var result = userManager.CreateAsync(user, "Gaith92!").Result;
+        if (!result.Succeeded)
+            throw new Exception("Failed to create user: " + string.Join(", ", result.Errors.Select(e => e.Description)));
+
+        userManager.AddClaimAsync(user, new Claim("role", "User")).Wait();
+    }
+
+
+
 }
