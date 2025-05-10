@@ -10,7 +10,7 @@ public static class DishMappingExtensions
 {
     //=====================================================================================================
     //Dish
-    public static DishStorageContract ToStorageContract(this Dish dish)
+    public static DishStorageContract FromEntityToStorageContract(this Dish dish)
     {
         return new DishStorageContract(
             dish.Id,
@@ -23,7 +23,7 @@ public static class DishMappingExtensions
             dish.IsAvailable
         );
     }
-    public static DishResponseContract ToResponseContract(this DishStorageContract dish)
+    public static DishResponseContract FromStorageToResponseContract(this DishStorageContract dish)
     {
         return new DishResponseContract(
             dish.Id,

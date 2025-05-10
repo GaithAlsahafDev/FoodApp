@@ -1,5 +1,3 @@
-using System;
-
 namespace FoodApp.FoodMenu.Storage.Contracts;
 
 public record DishStorageContract(

@@ -1,4 +1,3 @@
-using System;
 using FoodApp.FoodMenu.Api.Contracts;
 using FoodApp.FoodMenu.Domain;
 using FoodApp.FoodMenu.Storage.Repositories;
@@ -7,7 +6,7 @@ namespace FoodApp.FoodMenu.Service.Services;
 
 public interface ICategoryService
 {
-    Task<CategoryResponseContract> AddAsync(CategoryRequestContract contract);
+    Task<CategoryResponseContract> CreateAsync(CategoryRequestContract contract);
     Task<List<CategoryResponseContract>> GetAllAsync();
     Task<CategoryResponseContract> GetByIdAsync(int id);
     Task<CategoryResponseContract> UpdateAsync(int id, CategoryRequestContract contract);
@@ -16,12 +15,13 @@ public interface ICategoryService
 
 public class CategoryService(ICategoryRepository repo) : ICategoryService
 {
-    public async Task<CategoryResponseContract> AddAsync(CategoryRequestContract contract)
+    //================================================================================================
+    public async Task<CategoryResponseContract> CreateAsync(CategoryRequestContract contract)
     {
         try
         {
             Category? category = contract.ToEntity();
-            Category? saved = await repo.AddAsync(category);
+            Category? saved = await repo.CreateAsync(category);
             return saved.ToResponseContract();
         }
         catch (Exception ex)
@@ -29,7 +29,7 @@ public class CategoryService(ICategoryRepository repo) : ICategoryService
             throw new ApplicationException("Failed to add category", ex);
         }
     }
-
+    //================================================================================================
     public async Task<List<CategoryResponseContract>> GetAllAsync()
     {
         try
@@ -42,7 +42,7 @@ public class CategoryService(ICategoryRepository repo) : ICategoryService
             throw new ApplicationException("Failed to get categories", ex);
         }
     }
-
+    //================================================================================================
     public async Task<CategoryResponseContract> GetByIdAsync(int id)
     {
         try
@@ -55,7 +55,7 @@ public class CategoryService(ICategoryRepository repo) : ICategoryService
             throw new ApplicationException("Failed to get category by id", ex);
         }
     }
-
+    //================================================================================================
     public async Task<CategoryResponseContract> UpdateAsync(int id, CategoryRequestContract contract)
     {
         try
@@ -68,7 +68,7 @@ public class CategoryService(ICategoryRepository repo) : ICategoryService
             throw new ApplicationException("Failed to update category", ex);
         }
     }
-
+    //================================================================================================
     public async Task DeleteAsync(int id)
     {
         try
@@ -80,4 +80,5 @@ public class CategoryService(ICategoryRepository repo) : ICategoryService
             throw new ApplicationException("Failed to delete category", ex);
         }
     }
+    //================================================================================================
 }

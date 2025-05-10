@@ -1,5 +1,3 @@
-using System;
-
 namespace FoodApp.FoodMenu.Api.Contracts;
 
 public record DishResponseContract(

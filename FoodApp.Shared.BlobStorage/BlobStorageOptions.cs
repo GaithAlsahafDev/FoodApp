@@ -1,5 +1,3 @@
-using System;
-
 namespace FoodApp.Shared.BlobStorage;
 
 public class BlobStorageOptions

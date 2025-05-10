@@ -1,24 +1,33 @@
 {
-    "version": "0.2.0",
-    "compounds": [
+  "version": "0.2.0",
+  "compounds": [
     {
       "name": "Run All APIs",
-      "configurations": ["OrderProcessing", "FoodMenu"]
+      "configurations": [
+        "OrderProcessing",
+        "FoodMenu",
+        "IdentityServer",
+      ]
     }
   ],
-    "configurations": [
-      {
-        "name": "OrderProcessing",
-        "type": "dotnet",
-        "request": "launch",
-        "projectPath": "${workspaceFolder}/FoodApp.OrderProcessing.Api/FoodApp.OrderProcessing.Api.csproj"
-      },
-      {
-        "name": "FoodMenu",
-        "type": "dotnet",
-        "request": "launch",
-        "projectPath": "${workspaceFolder}/FoodApp.FoodMenu.Api/FoodApp.FoodMenu.Api.csproj"
-      }
-    ]
-  }
-  
+  "configurations": [
+    {
+      "name": "IdentityServer",
+      "type": "dotnet",
+      "request": "launch",
+      "projectPath": "${workspaceFolder}/FoodApp.IdentityServer/FoodApp.IdentityServer.csproj",
+    },
+    {
+      "name": "OrderProcessing",
+      "type": "dotnet",
+      "request": "launch",
+      "projectPath": "${workspaceFolder}/FoodApp.OrderProcessing.Api/FoodApp.OrderProcessing.Api.csproj"
+    },
+    {
+      "name": "FoodMenu",
+      "type": "dotnet",
+      "request": "launch",
+      "projectPath": "${workspaceFolder}/FoodApp.FoodMenu.Api/FoodApp.FoodMenu.Api.csproj"
+    }
+  ]
+}
