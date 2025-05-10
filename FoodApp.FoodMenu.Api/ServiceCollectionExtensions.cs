@@ -62,4 +62,51 @@ public static class ServiceCollectionExtensions
         services.Configure<BlobStorageOptions>(builder.Configuration.GetSection("BlobStorage"));
         return services;
     }
+    //================= Authentication ========================
+    public static IServiceCollection AddFoodAppAuthentication(this IServiceCollection services, IConfiguration config)
+    {
+        services.AddAuthentication()
+            .AddJwtBearer(options =>
+            {
+                var authority = config.GetValue<string>("IdentityServerHost") ?? throw new Exception("Authority not configured.");
+                options.Authority = authority;
+                options.TokenValidationParameters.ValidateAudience = false;
+            });
+
+        return services;
+    }
+
+    //================= Authorization ========================
+    public static IServiceCollection AddFoodAppAuthorization(this IServiceCollection services)
+    {
+        services.AddAuthorizationBuilder()
+            .AddPolicy("WritePolicy", policy =>
+            {
+                policy.RequireAuthenticatedUser();
+                policy.RequireClaim("scope", "foodapp.foodmenu.api.write");
+            });
+
+        return services;
+    }
+
+    //================= CORS ========================
+    public static IServiceCollection AddFoodAppCors(this IServiceCollection services, IConfiguration config)
+    {
+        var frontendHost = config.GetValue<string>("FrontendHost")
+                           ?? throw new Exception("FrontendHost is missing in configuration.");
+
+        services.AddCors(options =>
+        {
+            options.AddPolicy("AllowReactApp", policy =>
+            {
+                policy
+                    .WithOrigins(frontendHost)
+                    .AllowAnyHeader()
+                    .AllowAnyMethod();
+            });
+        });
+
+        return services;
+    }
+
 }
