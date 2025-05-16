@@ -23,43 +23,41 @@ const Header = () => {
   const handleLogout = () => userManager.signoutRedirect();
 
   return (
-    <header className="bg-blue-600 text-white py-4 relative">
-      <div className="container mx-auto flex items-center justify-between px-4">
-        {/* Left: Links */}
-        <div className="flex items-center space-x-6">
-          <Link to="/" className="hover:underline text-lg">
+    <header className="bg-[#D6EAF8] shadow-md fixed top-0 left-0 right-0 z-50">
+      <div className="max-w-7xl mx-auto flex items-center justify-between px-6 py-4">
+        <div className="flex items-center gap-6">
+          <Link to="/" className="text-lg hover:underline">
             Home
           </Link>
           {role === "Admin" && (
-            <Link to="/admin" className="hover:underline text-lg">
+            <Link to="/admin" className="text-lg hover:underline">
               Admin Panel
             </Link>
           )}
         </div>
 
-        {/* Center: Title */}
-        <div className="text-2xl font-bold text-center flex-1">MovieBooking</div>
+        <div className="flex justify-center flex-1">
+          <img src="/FoodApp.png" alt="FoodApp Logo" className="h-10" />
+        </div>
 
-        {/* Right: Login/Logout + Cart */}
-        <div className="flex items-center space-x-4">
+        <div className="flex items-center gap-4">
           {isAuthenticated ? (
             <>
-              <span className="text-lg font-semibold">{userName}</span>
-              <button onClick={handleLogout} className="hover:underline text-lg">
+              <span className="font-semibold">{userName}</span>
+              <button onClick={handleLogout} className="text-lg hover:underline">
                 Logout
               </button>
             </>
           ) : (
-            <button onClick={handleLogin} className="hover:underline text-lg">
+            <button onClick={handleLogin} className="text-lg hover:underline">
               Login
             </button>
           )}
 
-          {/* Cart */}
           <div className="relative">
             <button
               onClick={handleCartClick}
-              className="flex items-center space-x-2 bg-blue-500 px-4 py-2 rounded hover:bg-blue-700"
+              className="flex items-center space-x-2 bg-blue-600 px-4 py-2 rounded text-white hover:bg-blue-700"
             >
               <span>Cart</span>
               <span>| €{totalPrice}</span>
@@ -67,7 +65,7 @@ const Header = () => {
 
             {isDropdownOpen && items.length > 0 && (
               <div className="absolute right-0 mt-2 z-10">
-                <CartDropdown />
+                <CartDropdown onClose={() => setIsDropdownOpen(false)} />
               </div>
             )}
           </div>

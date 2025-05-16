@@ -1,4 +1,3 @@
-// src/App.tsx
 import HomePage from "./pages/HomePage";
 
 const App = () => {

@@ -1,5 +1,3 @@
-// src/components/FoodCard.tsx
-
 import { useCart } from "../contexts/CartContext";
 import { Dish } from "../types/Dish";
 
@@ -24,7 +22,7 @@ const FoodCard = ({ dish }: FoodCardProps) => {
         onClick={() => addToCart(dish)}
         className={`px-4 py-2 rounded ${
           dish.isAvailable
-            ? "bg-green-600 hover:bg-green-500 text-white"
+            ? "bg-blue-600 hover:bg-blue-500 text-white"
             : "bg-gray-400 text-gray-700 cursor-not-allowed"
         }`}
       >

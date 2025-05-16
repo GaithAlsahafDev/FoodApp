@@ -1,5 +1,3 @@
-// src/pages/HomePage.tsx
-
 import FoodList from "../components/FoodList";
 
 const HomePage = () => {

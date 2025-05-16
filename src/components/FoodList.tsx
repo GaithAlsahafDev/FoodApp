@@ -1,8 +1,7 @@
-// src/components/FoodList.tsx
-
 import { useEffect, useState } from "react";
 import FoodCard from "./FoodCard";
 import { Dish } from "../types/Dish";
+import LoadingSpinner from "./LoadingSpinner";
 
 const FoodList = () => {
   const [dishes, setDishes] = useState<Dish[]>([]);
@@ -11,7 +10,7 @@ const FoodList = () => {
   useEffect(() => {
     const fetchDishes = async () => {
       try {
-        const response = await fetch("https://localhost:7148/api/dishes");
+        const response = await fetch("/api/dishes");
 
         if (!response.ok) {
           throw new Error(`HTTP error! Status: ${response.status}`);
@@ -20,7 +19,7 @@ const FoodList = () => {
         const data = await response.json();
         setDishes(data);
       } catch (error) {
-        console.error("❌ Failed to fetch dishes:", error);
+        console.error("Failed to fetch dishes:", error);
       } finally {
         setLoading(false);
       }
@@ -30,7 +29,7 @@ const FoodList = () => {
   }, []);
 
   if (loading) {
-    return <div className="text-center mt-8">Loading dishes...</div>;
+    return <LoadingSpinner />;
   }
 
   return (

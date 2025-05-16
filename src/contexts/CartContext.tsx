@@ -1,5 +1,3 @@
-// src/contexts/CartContext.tsx
-
 import { createContext, useContext, useState, ReactNode } from "react";
 import { Dish } from "../types/Dish";
 
@@ -8,7 +6,10 @@ export interface CartItem {
   name: string;
   price: number;
   quantity: number;
+  imageUrl: string | null;
+
 }
+
 
 interface CartContextType {
   items: CartItem[];
@@ -49,6 +50,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
           name: dish.name,
           price: dish.price,
           quantity: 1,
+          imageUrl: dish.imageUrl,
         },
       ]);
     }

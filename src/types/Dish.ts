@@ -1,5 +1,3 @@
-// src/types/Dish.ts
-
 export interface Dish {
   id: number;
   name: string;
