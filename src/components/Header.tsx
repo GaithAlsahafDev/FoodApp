@@ -37,7 +37,12 @@ const Header = () => {
         </div>
 
         <div className="flex justify-center flex-1">
-          <img src="/FoodApp.png" alt="FoodApp Logo" className="h-10" />
+          <img
+            src="/FoodApp.png"
+            alt="FoodApp Logo"
+            className="h-10 transform scale-150 object-contain"
+          />
+
         </div>
 
         <div className="flex items-center gap-4">
