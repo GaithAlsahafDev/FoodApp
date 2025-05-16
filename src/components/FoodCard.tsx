@@ -17,6 +17,20 @@ const FoodCard = ({ dish }: FoodCardProps) => {
       />
       <h2 className="text-lg font-bold">{dish.name}</h2>
       <p className="text-gray-600 mb-2">€{dish.price.toFixed(2)}</p>
+
+      {dish.ingredients && dish.ingredients.length > 0 && (
+        <div className="flex flex-wrap justify-center gap-2 mb-3">
+          {dish.ingredients.map((ingredient, index) => (
+            <span
+              key={index}
+              className="bg-gray-200 text-gray-800 text-xs font-medium px-2 py-1 rounded-full"
+            >
+              {ingredient}
+            </span>
+          ))}
+        </div>
+      )}
+
       <button
         disabled={!dish.isAvailable}
         onClick={() => addToCart(dish)}
