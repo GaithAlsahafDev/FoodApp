@@ -1,9 +1,11 @@
-// src/components/CartDropdown.tsx
-
 import { Link } from "react-router-dom";
 import { useCart } from "../contexts/CartContext";
 
-const CartDropdown = () => {
+interface CartDropdownProps {
+  onClose: () => void;
+}
+
+const CartDropdown = ({ onClose }: CartDropdownProps) => {
   const { items, getTotalPrice } = useCart();
 
   return (
@@ -29,18 +31,13 @@ const CartDropdown = () => {
         <span>€{getTotalPrice().toFixed(2)}</span>
       </div>
 
-      <div className="mt-4 space-y-2">
+      <div className="mt-4">
         <Link
           to="/cart"
+          onClick={onClose}
           className="block w-full bg-gray-900 text-white text-center py-2 rounded hover:bg-gray-800"
         >
           View Cart
-        </Link>
-        <Link
-          to="/checkout"
-          className="block w-full bg-green-600 text-white text-center py-2 rounded hover:bg-green-700"
-        >
-          Checkout
         </Link>
       </div>
     </div>
