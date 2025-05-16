@@ -12,6 +12,7 @@ public interface IDishImageBlobRepository
 
 public class DishImageBlobRepository(IOptions<BlobStorageOptions> options) : IDishImageBlobRepository
 {
+    //================================================================================================
     public async Task<string> UploadImageAsync(IFormFile file, string dishName)
     {
         BlobContainerClient? container = GetDishesContainer();
@@ -26,7 +27,7 @@ public class DishImageBlobRepository(IOptions<BlobStorageOptions> options) : IDi
 
         return blobClient.Uri.ToString();
     }
-
+    //================================================================================================
     public async Task DeleteImageAsync(string imageUrl)
     {
         BlobContainerClient? container = GetDishesContainer();
@@ -36,7 +37,7 @@ public class DishImageBlobRepository(IOptions<BlobStorageOptions> options) : IDi
 
         await blobClient.DeleteIfExistsAsync();
     }
-
+    //================================================================================================
     private BlobContainerClient GetDishesContainer()
     {
         BlobServiceClient? serviceClient = new BlobServiceClient(options.Value.ConnectionString);
@@ -47,4 +48,5 @@ public class DishImageBlobRepository(IOptions<BlobStorageOptions> options) : IDi
 
         return container;
     }
+    //================================================================================================
 }

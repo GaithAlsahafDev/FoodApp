@@ -19,7 +19,7 @@ public class IngredientsController(IIngredientService service) : ControllerBase
     {
         try
         {
-            var created = await service.AddAsync(contract);
+            IngredientResponseContract? created = await service.CreateAsync(contract);
             return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
         }
         catch (Exception ex)
@@ -31,18 +31,29 @@ public class IngredientsController(IIngredientService service) : ControllerBase
     [HttpGet]
     public async Task<ActionResult<List<IngredientResponseContract>>> GetAll()
     {
-        var result = await service.GetAllAsync();
+        List<IngredientResponseContract> result = await service.GetAllAsync();
         return Ok(result);
     }
     //=====================================================================================================
     [HttpGet("{id}")]
     public async Task<ActionResult<IngredientResponseContract>> GetById(int id)
     {
-        var ingredient = await service.GetByIdAsync(id);
-        if (ingredient is null)
-            return NotFound();
+        try
+        {
+            IngredientResponseContract? ingredient = await service.GetByIdAsync(id);
+            if (ingredient is null)
+                return NotFound();
 
-        return Ok(ingredient);
+            return Ok(ingredient);
+        }
+        catch (ApplicationException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, ex.Message);
+        }
     }
     //=====================================================================================================
     [EnableRateLimiting("FoodMenu-creation-limiter")]
@@ -52,7 +63,7 @@ public class IngredientsController(IIngredientService service) : ControllerBase
     {
         try
         {
-            var updated = await service.UpdateAsync(id, contract);
+            IngredientResponseContract updated = await service.UpdateAsync(id, contract);
             return Ok(updated);
         }
         catch (ApplicationException ex)

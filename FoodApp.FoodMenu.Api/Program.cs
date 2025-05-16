@@ -15,16 +15,13 @@ builder.Services.AddServices(); // اضافة خدمات
 //============================================================================================
 builder.Services.AddFoodAppControllers(); //  لمنع مشاكل الدوال التي تنتهي بكلمة آسنك
 //============================================================================================
-builder.Services.AddFoodAppAuthentication(builder.Configuration);
+builder.Services.AddFoodAppAuthentication(builder.Configuration);// نضيف الايدينتيتي سيرفر
 //============================================================================================
-builder.Services.AddFoodAppAuthorization();
+builder.Services.AddFoodAppAuthorization();// نضيف حق الكتابة فقط
 //============================================================================================
-builder.Services.AddFoodAppCors(builder.Configuration);
-
 
 WebApplication? app = builder.Build();
 app.UseRateLimiter();
-app.UseCors("AllowReactApp");
 app.MapControllers();
 app.MapOpenApi();
 app.MapScalarApiReference();

@@ -16,6 +16,7 @@ public class OrderedDishModel
 {
     public required int DishId { get; set; }
     public string? DishName { get; set; }
+    public required string DishFotoUrl { get; set; }
     public required int Quantity { get; set; }
     public decimal UnitPrice { get; set; }
 }

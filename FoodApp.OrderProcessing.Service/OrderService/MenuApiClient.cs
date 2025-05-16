@@ -11,13 +11,11 @@ public interface IMenuApiClient
 
 public class MenuApiClient(IHttpClientFactory httpClient, IConfiguration config) : IMenuApiClient
 {
-    private readonly string _baseUrl = config["FoodMenuApiHost"]
-        ?? throw new Exception("Missing FoodMenuApiHost");
-
     public async Task<DishResponseContract?> GetDishByIdAsync(int dishId)
     {
-       var client = httpClient.CreateClient();
-        string? url = $"{_baseUrl}/api/dishes/{dishId}";
+        string baseUrl = config["FoodMenuApiHost"] ?? throw new Exception("Missing FoodMenuApiHost");
+        var client = httpClient.CreateClient();
+        string? url = $"{baseUrl}/api/dishes/{dishId}";
         return await client.GetFromJsonAsync<DishResponseContract>(url);
     }
 }

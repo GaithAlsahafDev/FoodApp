@@ -1,4 +1,3 @@
-using System;
 using System.Threading.RateLimiting;
 using FoodApp.FoodMenu.Service;
 using FoodApp.FoodMenu.Service.Services;
@@ -12,7 +11,7 @@ namespace FoodApp.FoodMenu.Api;
 
 public static class ServiceCollectionExtensions
 {
-
+    //===============================================================================================
     public static IServiceCollection AddServices(this IServiceCollection services)
     {
         //==================
@@ -62,7 +61,8 @@ public static class ServiceCollectionExtensions
         services.Configure<BlobStorageOptions>(builder.Configuration.GetSection("BlobStorage"));
         return services;
     }
-    //================= Authentication ========================
+    //===============================================================================================
+    //Authentication
     public static IServiceCollection AddFoodAppAuthentication(this IServiceCollection services, IConfiguration config)
     {
         services.AddAuthentication()
@@ -75,8 +75,8 @@ public static class ServiceCollectionExtensions
 
         return services;
     }
-
-    //================= Authorization ========================
+    //===============================================================================================
+    //Authorization
     public static IServiceCollection AddFoodAppAuthorization(this IServiceCollection services)
     {
         services.AddAuthorizationBuilder()
@@ -88,25 +88,5 @@ public static class ServiceCollectionExtensions
 
         return services;
     }
-
-    //================= CORS ========================
-    public static IServiceCollection AddFoodAppCors(this IServiceCollection services, IConfiguration config)
-    {
-        var frontendHost = config.GetValue<string>("FrontendHost")
-                           ?? throw new Exception("FrontendHost is missing in configuration.");
-
-        services.AddCors(options =>
-        {
-            options.AddPolicy("AllowReactApp", policy =>
-            {
-                policy
-                    .WithOrigins(frontendHost)
-                    .AllowAnyHeader()
-                    .AllowAnyMethod();
-            });
-        });
-
-        return services;
-    }
-
+    //===============================================================================================
 }

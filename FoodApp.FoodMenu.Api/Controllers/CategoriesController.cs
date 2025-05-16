@@ -1,5 +1,4 @@
 using FoodApp.FoodMenu.Api.Contracts;
-using FoodApp.FoodMenu.Service;
 using FoodApp.FoodMenu.Service.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -15,11 +14,11 @@ public class CategoriesController(ICategoryService service) : ControllerBase
     [EnableRateLimiting("FoodMenu-creation-limiter")]
     [Authorize(Policy = "WritePolicy")]
     [HttpPost]
-    public async Task<ActionResult> Create([FromBody] CategoryRequestContract contract)
+    public async Task<ActionResult<CategoryResponseContract>> Create([FromBody] CategoryRequestContract contract)
     {
         try
         {
-            var created = await service.AddAsync(contract);
+            CategoryResponseContract? created = await service.CreateAsync(contract);
             return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
         }
         catch (Exception ex)
@@ -33,7 +32,7 @@ public class CategoriesController(ICategoryService service) : ControllerBase
     {
         try
         {
-            var result = await service.GetAllAsync();
+            List<CategoryResponseContract> result = await service.GetAllAsync();
             return Ok(result);
         }
         catch (Exception ex)
@@ -47,7 +46,7 @@ public class CategoriesController(ICategoryService service) : ControllerBase
     {
         try
         {
-            var category = await service.GetByIdAsync(id);
+            CategoryResponseContract category = await service.GetByIdAsync(id);
             return Ok(category);
         }
         catch (ApplicationException ex)
@@ -60,14 +59,13 @@ public class CategoriesController(ICategoryService service) : ControllerBase
         }
     }
     //=====================================================================================================
-    [EnableRateLimiting("FoodMenu-creation-limiter")]
     [Authorize(Policy = "WritePolicy")]
     [HttpPut("{id}")]
     public async Task<ActionResult<CategoryResponseContract>> Update(int id, [FromBody] CategoryRequestContract contract)
     {
         try
         {
-            var updated = await service.UpdateAsync(id, contract);
+            CategoryResponseContract updated = await service.UpdateAsync(id, contract);
             return Ok(updated);
         }
         catch (ApplicationException ex)
