@@ -9,7 +9,7 @@ public static class OrderMappingExtensions
 {
     //==========================================================================================
     // من مودل الى ستورج
-    public static OrderQuoteStorageContract ToStorageContract(this OrderQuoteModel model)
+    public static OrderQuoteStorageContract FromModelToStorage(this OrderQuoteModel model)
     {
         return new OrderQuoteStorageContract(
         id: model.Id,
@@ -29,13 +29,14 @@ public static class OrderMappingExtensions
     }
     //==========================================================================================
     // من مودل إلى ريسبونس
-    public static OrderQuoteResponseContract ToResponseContract(this OrderQuoteModel model)
+    public static OrderResponseContract FromModelToResponse(this OrderQuoteModel model)
     {
-        return new OrderQuoteResponseContract(
+        return new OrderResponseContract(
             QuoteId: model.Id,
             Dishes: model.Dishes.Select(d => new OrderedDishResponse(
                 DishId: d.DishId,
                 DishName: d.DishName,
+                DishFotoUrl: d.DishFotoUrl,
                 Quantity: d.Quantity,
                 UnitPrice: d.UnitPrice
             )).ToList(),
@@ -46,12 +47,13 @@ public static class OrderMappingExtensions
     }
     //==========================================================================================
     // من ريسبونس الى مودل
-    public static OrderedDishModel ToOrderedDishModel(this DishResponseContract dish, int quantity)
+    public static OrderedDishModel FromDishResponseToModel(this DishResponseContract dish, int quantity)
     {
         return new OrderedDishModel
         {
             DishId = dish.Id,
             DishName = dish.Name,
+            DishFotoUrl = dish.ImageUrl,
             Quantity = quantity,
             UnitPrice = dish.Price
         };

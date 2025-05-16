@@ -3,7 +3,7 @@ using FoodApp.Shared;
 
 namespace FoodApp.OrderProcessing.Api.Contracts;
 
-public class OrderQuoteRequestContract
+public class OrderRequestContract
 {
     public required List<OrderedDishRequest> Dishes { get; set; }
     public required OrderType Type { get; set; }

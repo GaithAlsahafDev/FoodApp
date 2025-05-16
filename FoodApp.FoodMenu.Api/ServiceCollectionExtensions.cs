@@ -89,24 +89,4 @@ public static class ServiceCollectionExtensions
         return services;
     }
     //===============================================================================================
-    //Cors
-    public static IServiceCollection AddFoodAppCors(this IServiceCollection services, IConfiguration config)
-    {
-        var frontendHost = config.GetValue<string>("FrontendHost")
-                           ?? throw new Exception("FrontendHost is missing in configuration.");
-
-        services.AddCors(options =>
-        {
-            options.AddPolicy("AllowReactApp", policy =>
-            {
-                policy
-                    .WithOrigins(frontendHost)
-                    .AllowAnyHeader()
-                    .AllowAnyMethod();
-            });
-        });
-
-        return services;
-    }
-    //===============================================================================================
 }

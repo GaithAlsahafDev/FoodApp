@@ -19,12 +19,9 @@ builder.Services.AddFoodAppAuthentication(builder.Configuration);// نضيف ا�
 //============================================================================================
 builder.Services.AddFoodAppAuthorization();// نضيف حق الكتابة فقط
 //============================================================================================
-builder.Services.AddFoodAppCors(builder.Configuration);// علمود الفرونت ايند
-
 
 WebApplication? app = builder.Build();
 app.UseRateLimiter();
-app.UseCors("AllowReactApp");
 app.MapControllers();
 app.MapOpenApi();
 app.MapScalarApiReference();

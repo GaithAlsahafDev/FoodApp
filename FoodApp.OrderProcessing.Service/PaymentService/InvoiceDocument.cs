@@ -3,16 +3,8 @@ using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 
-public class InvoiceDocument : IDocument
+public class InvoiceDocument(OrderQuoteStorageContract quote) : IDocument
 {
-    private readonly OrderQuoteStorageContract _quote;
-
-    public InvoiceDocument(OrderQuoteStorageContract quote)
-    {
-        QuestPDF.Settings.License = LicenseType.Community;
-        _quote = quote;
-    }
-
     public DocumentMetadata GetMetadata() => DocumentMetadata.Default;
 
     public void Compose(IDocumentContainer container)
@@ -34,7 +26,7 @@ public class InvoiceDocument : IDocument
 
                 // Date & Order ID with full time
                 column.Item().Text($"Date: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
-                column.Item().Text($"Order ID: {_quote.id}");
+                column.Item().Text($"Order ID: {quote.id}");
 
                 column.Item().PaddingVertical(5).LineHorizontal(1);
 
@@ -59,7 +51,7 @@ public class InvoiceDocument : IDocument
                     });
 
                     // Rows
-                    foreach (var dish in _quote.Dishes)
+                    foreach (var dish in quote.Dishes)
                     {
                         var total = dish.Quantity * dish.UnitPrice;
 
@@ -73,7 +65,7 @@ public class InvoiceDocument : IDocument
                 column.Item().LineHorizontal(1);
 
                 // Final Total
-                column.Item().AlignRight().Text($"Total: €{_quote.TotalPrice:F2}")
+                column.Item().AlignRight().Text($"Total: €{quote.TotalPrice:F2}")
                     .Bold().FontSize(14);
 
                 // Thank you message

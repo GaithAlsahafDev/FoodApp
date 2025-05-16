@@ -7,6 +7,7 @@ using FoodApp.OrderProcessing.Service;
 using FoodApp.Shared.BlobStorage;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.RateLimiting;
+using QuestPDF.Infrastructure;
 
 namespace FoodApp.OrderProcessing.Api;
 
@@ -72,6 +73,9 @@ public static class ServiceCollectionExtensions
         services.Configure<BlobStorageOptions>(builder.Configuration.GetSection("BlobStorage"));
         services.Configure<CosmosDbOptions>(builder.Configuration.GetSection("CosmosDb"));
         //=============================================================================================
+        //QuestPDF License
+        QuestPDF.Settings.License = LicenseType.Community;
+        //=============================================================================================
         return services;
     }
     //===============================================================================================
@@ -82,16 +86,16 @@ public static class ServiceCollectionExtensions
         //Post Choose the dishes
         app.MapPost("api/orders/quote", async (
             IOrderService service,
-            OrderQuoteRequestContract request) =>
+            OrderRequestContract request) =>
         {
             try
             {
-                var result = await service.CreateQuoteAsync(request);
+                var result = await service.CreateOrderAsync(request);
                 return Results.Ok(result);
             }
             catch (Exception ex)
             {
-                return Results.Problem(ex.Message);
+                return Results.BadRequest(ex.Message);
             }
         }).RequireRateLimiting("OrderProcessing-limiter");
 
@@ -106,7 +110,7 @@ public static class ServiceCollectionExtensions
             }
             catch (Exception ex)
             {
-                return Results.Problem(ex.Message);
+                return Results.BadRequest(ex.Message);
             }
         }).RequireRateLimiting("OrderProcessing-limiter");
 
@@ -114,10 +118,20 @@ public static class ServiceCollectionExtensions
         // Get payment status
         app.MapGet("api/orders/payment/{paymentId}", async (string paymentId, IPaymentService service) =>
         {
-            var result = await service.FinalizePaymentAsync(paymentId);
+            PaymentStatusResponse? result;
+
+            try
+            {
+                result = await service.FinalizePaymentAsync(paymentId);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Results.NotFound(new { message = ex.Message });
+            }
+
             return Results.Ok(result);
         });
-
+        
         //===================================================
         // Errors
         app.UseExceptionHandler("/error");

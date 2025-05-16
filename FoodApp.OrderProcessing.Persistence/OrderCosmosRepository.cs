@@ -7,9 +7,8 @@ namespace FoodApp.OrderProcessing.Persistence;
 public interface IOrderCosmosRepository
 {
     Task<OrderQuoteStorageContract> CreateAsync(OrderQuoteStorageContract quote);
-    Task<OrderQuoteStorageContract> GetAsync(string id);
+    Task<OrderQuoteStorageContract?> GetAsync(string id);
     Task MoveToPaidContainerAsync(OrderQuoteStorageContract quote);
-    Task DeleteAsync(string quoteId);
 }
 
 public class OrderCosmosRepository(IOptions<CosmosDbOptions> options) : IOrderCosmosRepository
@@ -29,24 +28,23 @@ public class OrderCosmosRepository(IOptions<CosmosDbOptions> options) : IOrderCo
         }
     }
     //================================================================================================================
-    public async Task<OrderQuoteStorageContract> GetAsync(string id)
+    public async Task<OrderQuoteStorageContract?> GetAsync(string id)
     {
         try
         {
-            Console.WriteLine($"🟡 Trying to read item:\nID: {id}\nPartitionKey: {id}");
-
-            Container? container = GetTemporaryOrdersContainer();
+            Container container = GetTemporaryOrdersContainer();
             var response = await container.ReadItemAsync<OrderQuoteStorageContract>(
                 id: id,
                 partitionKey: new PartitionKey(id)
             );
             return response.Resource;
         }
-        catch (Exception ex)
+        catch (CosmosException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
         {
-            throw new ApplicationException($"Failed to read quote with ID {id} from temporary container. Reason: {ex.Message}", ex);
+            return null; // عنصر مو موجود، نرجع null بهدوء
         }
     }
+
     //================================================================================================================
     public async Task MoveToPaidContainerAsync(OrderQuoteStorageContract quote)
     {
@@ -61,19 +59,6 @@ public class OrderCosmosRepository(IOptions<CosmosDbOptions> options) : IOrderCo
         catch (Exception ex)
         {
             throw new ApplicationException($"Failed to move quote {quote.id} to paid container. Reason: {ex.Message}", ex);
-        }
-    }
-    //================================================================================================================
-    public async Task DeleteAsync(string quoteId)
-    {
-        try
-        {
-            Container? container = GetTemporaryOrdersContainer();
-            await container.DeleteItemAsync<OrderQuoteStorageContract>(quoteId, new PartitionKey(quoteId));
-        }
-        catch (Exception ex)
-        {
-            throw new ApplicationException($"Failed to delete quote {quoteId} from temporary container. Reason: {ex.Message}", ex);
         }
     }
     //================================================================================================================
